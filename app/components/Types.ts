@@ -122,3 +122,10 @@ export type GetCalloutTrainingsType = {
   data: CalloutTrainingType[] | null;
   error: string | null;
 };
+
+export type VirtaPlanningType = {
+  id: string;
+  date: string;
+  chair: string;
+  organisers: string[];
+};

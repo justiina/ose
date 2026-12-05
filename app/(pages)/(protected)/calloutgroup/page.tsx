@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/utils/supabase/server";
 import { getUserById } from "@/app/actions";
 import { FilledLink } from "@/app/components/Buttons";
-import { FaNoteSticky, FaShieldDog } from "react-icons/fa6";
+import { FaFlagCheckered, FaNoteSticky, FaShieldDog } from "react-icons/fa6";
 import { RiThumbUpFill } from "react-icons/ri";
 import CalloutErrorToast from "./participation/CalloutErrorToast";
 
@@ -34,6 +34,12 @@ const CalloutGroup = async () => {
           icon={<FaShieldDog className="text-2xl" />}
         />
         <h2>Hälytysryhmäläisille</h2>
+        <FilledLink
+          title="Virtatyöryhmät"
+          color="orange"
+          href="/calloutgroup/virtaplanning"
+          icon={<FaFlagCheckered className="text-2xl" />}
+        />
         <FilledLink
           title="Hälytysryhmän kokouspöytäkirjat"
           color="orange"

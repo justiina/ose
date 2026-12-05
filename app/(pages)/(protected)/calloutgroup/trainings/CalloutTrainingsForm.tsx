@@ -25,11 +25,11 @@ type PropsType = {
 };
 
 const CalloutGroupForm: React.FC<PropsType> = ({ admin }) => {
-  const [currentTrainingsDate, setCurrentTrainingsDate] = useState<Date>(
+  const [currentTrainingDate, setcurrentTrainingDate] = useState<Date>(
     new Date()
   );
 
-  const currentTrainingsYear = currentTrainingsDate.getFullYear();
+  const currentTrainingYear = currentTrainingDate.getFullYear();
   const thisYear = new Date().getFullYear();
 
   const [fetchTrainingsLoading, setFetchTrainingsLoading] =
@@ -79,8 +79,13 @@ const CalloutGroupForm: React.FC<PropsType> = ({ admin }) => {
 
   const filteredTrainings = trainings.filter((file) => {
     const year = parseInt(file.date.split("-")[0]);
-    return year === currentTrainingsYear;
+    return year === currentTrainingYear;
   });
+
+  const latestTrainingYear = trainings.reduce((latest, training) => {
+    const year = parseInt(training.date.split("-")[0],10);
+    return year > latest ? year : latest;
+  }, thisYear)
 
   const handleDelete = (trainingId: string | null) => {
     if (trainingId !== null) {
@@ -222,15 +227,15 @@ const CalloutGroupForm: React.FC<PropsType> = ({ admin }) => {
   };
 
   const goToPreviousYear = () => {
-    setCurrentTrainingsDate(subYears(currentTrainingsDate, 1));
+    setcurrentTrainingDate(subYears(currentTrainingDate, 1));
   };
 
   const goToNextYear = () => {
-    setCurrentTrainingsDate(addYears(currentTrainingsDate, 1));
+    setcurrentTrainingDate(addYears(currentTrainingDate, 1));
   };
 
   const goToToday = () => {
-    setCurrentTrainingsDate(new Date());
+    setcurrentTrainingDate(new Date());
   };
 
   if (fetchTrainingsLoading) {
@@ -249,7 +254,7 @@ const CalloutGroupForm: React.FC<PropsType> = ({ admin }) => {
             <IoIosArrowBack className="text-2xl" />
           </button>
           <div className="flex gap-2">
-            <h1 className="text-center">Hälytreenit {currentTrainingsYear}</h1>
+            <h1 className="text-center">Hälytreenit {currentTrainingYear}</h1>
             <button
               onClick={goToToday}
               className="cursor-pointer flex items-center justify-center h-8 w-8 rounded-full hover:bg-grey hover:text-background"
@@ -257,7 +262,7 @@ const CalloutGroupForm: React.FC<PropsType> = ({ admin }) => {
               <MdOutlineToday className="text-2xl" />
             </button>
           </div>
-          {Number(thisYear) > Number(currentTrainingsYear) ? (
+          {currentTrainingYear < latestTrainingYear ? (
             <button
               onClick={goToNextYear}
               className="cursor-pointer flex items-center justify-center h-8 w-8 rounded-full hover:bg-grey hover:text-background"

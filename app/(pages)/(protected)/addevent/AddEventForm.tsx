@@ -135,7 +135,9 @@ const AddEventForm = ({ currentUser, date }: PropsType) => {
               id="datetimeInput"
               aria-label="Date and time"
               type={isFullDay ? "date" : "datetime-local"}
-              defaultValue={`${formData.date}T${formData.time}` || ""}
+              value={
+                isFullDay ? formData.date : `${formData.date}T${formData.time}`
+              }
               onChange={handleInputChange("date")}
             />
           </div>
@@ -145,9 +147,16 @@ const AddEventForm = ({ currentUser, date }: PropsType) => {
               id="fullDayCheckbox"
               type="checkbox"
               checked={isFullDay}
-              onChange={() => setIsFullDay(!isFullDay)}
+              onChange={(e) => {
+                const checked = e.target.checked;
+                setIsFullDay(checked);
+                  setFormData((prev) => ({
+                    ...prev,
+                    time: checked ? "" : "18:00",
+                  }));
+              }}
             />
-            <label>Koko päivä</label>
+            <label htmlFor="fullDayCheckbox">Koko päivä</label>
           </div>
         </div>
 

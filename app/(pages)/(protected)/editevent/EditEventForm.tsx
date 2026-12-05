@@ -39,7 +39,12 @@ const EditEventForm = ({ currentUser, isAdmin }: EditEventProps) => {
         const { eventData, error } = await getEventById(eventParams);
         if (eventData) {
           setEvent(eventData);
-          setDefaultTime(eventData?.date + "T" + eventData?.time);
+
+          const fullDay = !eventData.time;
+          setIsFullDay(fullDay);
+          setDefaultTime(
+            fullDay ? eventData.date : eventData.date + "T" + eventData.time,
+          );
 
           // Allow only user who created the event or admin to edit it
           if (currentUser !== eventData?.createdBy && !isAdmin) {
@@ -62,17 +67,22 @@ const EditEventForm = ({ currentUser, isAdmin }: EditEventProps) => {
   const handleInputChange =
     (fieldName: keyof EventType) =>
     (e: ChangeEvent<HTMLInputElement> | ChangeEvent<HTMLTextAreaElement>) => {
-      if (fieldName === "date") {
-        const [day, time] = e.target.value.split("T");
-        if (isFullDay) {
-          // If full-day event, only save the date, clear time
-          setEvent({ ...event!, date: day, time: "" });
-        } else {
-          setEvent({ ...event!, date: day, time: time });
+      const value = e.target.value;
+      setEvent((prev) => {
+        if (!prev) return null;
+        if (fieldName === "date") {
+          const [day, time] = value.split("T");
+          return {
+            ...prev,
+            date: day,
+            time: isFullDay ? "" : time || "18:00",
+          };
         }
-      } else {
-        setEvent({ ...event!, [fieldName]: e.target.value });
-      }
+        return {
+          ...prev,
+          [fieldName]: value,
+        };
+      });
     };
 
   // Edit event type
@@ -158,9 +168,20 @@ const EditEventForm = ({ currentUser, isAdmin }: EditEventProps) => {
               id="fullDayCheckbox"
               type="checkbox"
               checked={isFullDay}
-              onChange={() => setIsFullDay(!isFullDay)}
+              onChange={(e) => {
+                const checked = e.target.checked;
+                setIsFullDay(checked);
+                setEvent((prev) =>
+                  prev
+                    ? {
+                        ...prev,
+                        time: checked ? "" : prev.time || "18:00",
+                      }
+                    : prev,
+                );
+              }}
             />
-            <label>Koko päivä</label>
+            <label htmlFor="fullDayCheckbox">Koko päivä</label>
           </div>
         </div>
 
