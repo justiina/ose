@@ -18,6 +18,7 @@ import {
   GetResetPasswordType,
   CreateGroupType,
   GroupType,
+  VirtaPlanningType
 } from "./components/Types";
 
 // USER FUNCTIONS
@@ -604,7 +605,7 @@ export const updateUserById = async (
 
     if (updateError) {
       console.error("Error updating user info:", updateError);
-      return "Tietoja ei päivitetty.\nYritä myöhemmin uudestaan.";
+      return "Muokkaus epäonnistui!\nYritä myöhemmin uudestaan.";
     }
     return true;
   } catch (error) {
@@ -993,7 +994,92 @@ export const updateCalloutTraining = async (
     if (trainingData && trainingData.length > 0) {
       return true;
     } else {
-      return "Päivitys epäonnistui!\nTarkista, että tiedot ovat oikein.";
+      return "Muokkaus epäonnistui!\nTarkista, että tiedot ovat oikein.";
+    }
+  } catch (error) {
+    console.error("Error updating callout training:", error);
+    return "Jotain meni vikaan!\nYritä myöhemmin uudestaan.";
+  }
+};
+
+// VIRTA PLANNING GROUP FUNCTIONS
+
+export const getVirtaPlanningGroups = async () => {
+  const supabase = await createClient();
+  try {
+    const { data } = await supabase
+      .from("virtaPlanningGroups")
+      .select("*")
+      .order("date", { ascending: true });
+    if (data) {
+      return data;
+    }
+  } catch (error: any) {
+    return { error: "Jotain meni vikaan!\nYritä myöhemmin uudestaan." };
+  }
+};
+
+export const saveVirtaPlanningGroup = async (
+  data: VirtaPlanningType,
+): Promise<boolean | any> => {
+  const supabase = await createClient();
+  try {
+    const { error } = await supabase.from("virtaPlanningGroups").insert({
+      ...data,
+      organisers: JSON.stringify(data.organisers || [])
+    });
+    if (error) {
+      console.log(error.message);
+      throw new Error(error.message);
+    } else {
+      return true;
+    }
+  } catch (error: any) {
+    return { error: "Jotain meni vikaan!\nYritä myöhemmin uudestaan." };
+  }
+};
+
+export const deleteVirtaPlanning = async (
+  virtaId: string,
+): Promise<boolean | any> => {
+  const supabase = await createClient();
+  try {
+    const { error } = await supabase
+      .from("virtaPlanningGroups")
+      .delete()
+      .eq("id", virtaId);
+    if (error) {
+      console.log(error.message);
+      throw new Error(error.message);
+    } else {
+      return true;
+    }
+  } catch (error) {
+    return { error: "Jotain meni vikaan!\nYritä myöhemmin uudestaan." };
+  }
+};
+
+export const updateVirtaPlanning = async (
+  data: Partial<VirtaPlanningType>,
+): Promise<boolean | string> => {
+  const supabase = await createClient();
+  try {
+    const { data: virtaPlanningData, error } = await supabase
+      .from("virtaPlanningGroups")
+      .update({
+        ...data,
+      organisers: JSON.stringify(data.organisers || []),
+    })
+      .eq("id", data.id)
+      .select();
+    if (error) {
+      console.log("Supabase error:", error);
+      return "Jotain meni vikaan!\nYritä myöhemmin uudestaan.";
+    }
+    if (virtaPlanningData && virtaPlanningData.length > 0) {
+      return true;
+    } else {
+      return "Muokkaus epäonnistui!\nTarkista, että tiedot ovat oikein.";
     }
   } catch (error) {
     console.error("Error updating callout training:", error);

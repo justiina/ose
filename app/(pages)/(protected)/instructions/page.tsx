@@ -15,7 +15,7 @@ const Instructions = async () => {
 
   return (
       <div>
-        <InstructionsForm isAdmin={false} />
+        <InstructionsForm />
       </div>
   );
 };

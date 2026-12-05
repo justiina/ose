@@ -4,7 +4,6 @@ import LoadingIndicator from "@/app/components/LoadingIndicator";
 import { createClient } from "@/utils/supabase/client";
 import { addYears, subYears } from "date-fns";
 import { FileObject } from "@supabase/storage-js";
-import { useRouter } from "next/navigation";
 import { ChangeEvent, ChangeEventHandler, useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { FaPlus } from "react-icons/fa";
@@ -52,8 +51,6 @@ const BoardForm: React.FC<PropsType> = ({ admin }) => {
 
   const [showConfirmation, setShowConfirmation] = useState<boolean>(false);
   const [deleteFile, setDeleteFile] = useState<DeleteFileType | null>(null);
-
-  const router = useRouter();
 
   useEffect(() => {
     const getBoardFiles = async () => {

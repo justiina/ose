@@ -12,8 +12,6 @@ import FilledButton from "@/app/components/Buttons";
 import { IoIosArrowBack, IoIosArrowForward } from "react-icons/io";
 import { MdOutlineToday } from "react-icons/md";
 import { addYears, subYears } from "date-fns";
-import { GoBellFill } from "react-icons/go";
-import { RiArrowGoBackLine } from "react-icons/ri";
 
 type DeleteFileType = {
   bucket: string;
@@ -41,8 +39,6 @@ const CalloutBoardForm: React.FC<PropsType> = ({ admin }) => {
 
   const [showConfirmation, setShowConfirmation] = useState<boolean>(false);
   const [deleteFile, setDeleteFile] = useState<DeleteFileType | null>(null);
-
-  const router = useRouter();
 
   useEffect(() => {
     const getBoardFiles = async () => {
